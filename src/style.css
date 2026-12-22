@@ -444,3 +444,28 @@ textarea {
     padding-bottom: .75rem
   }
 }
+
+/* financials table */
+thead th {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem
+}
+
+thead th:nth-child(1) {
+  width: 14%
+}
+
+thead th:nth-child(2) {
+  width: 50%
+}
+
+thead th:nth-child(3) {
+  width: 36%
+}
+
+@media (min-width:1100px) {
+  td strong {
+    white-space: nowrap
+  }
+}
