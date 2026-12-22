@@ -11,20 +11,12 @@ function h(tag, props = {}, ...kids) {
 }
 
 const GLOSSARY = {
-  revenue: 'All the money the business earned from sales, before costs.',
-  profit: 'What is left of revenue after costs. A negative figure is a loss.',
-  loss: 'Costs were higher than revenue.',
   'financial year': 'In India, 1 April to 31 March.',
   accounts: 'The yearly financial statements a company files.',
-  'annual return': 'A yearly form about the company, such as who owns and runs it.',
-  director: 'A person responsible for managing the company.',
-  shareholder: 'A person or body that owns part of the company.',
-  shares: 'Units of ownership in the company.',
+  'annual return': 'A yearly form about the company, such as who owns and runs it. Not a return on investment.',
   capital: 'Money put into the company in return for ownership.',
-  loan: 'Borrowed money that has to be paid back.',
-  lakh: '1,00,000 (one hundred thousand).',
-  crore: '1,00,00,000 (ten million).',
-  filing: 'A form sent to the government’s company registry.',
+  incorporated: 'Legally formed and registered as a company.',
+  'loan registered': 'The loan was recorded with the company registry. The money may have arrived on a different date.',
 };
 const pattern = new RegExp(`\\b(${Object.keys(GLOSSARY).join('|')})(s?)\\b`, 'gi');
 function terms(text) {
@@ -72,10 +64,10 @@ const count = v => /^\d+$/.test(v) ? Number(v).toLocaleString('en-IN') : v ?? 'a
 function sentence(r) {
   const who = r.name ?? 'A person not named', lender = r.lender ?? 'a lender not named';
   return ({
-    'Incorporation': `The company was registered. Directors: ${[].concat(r.directors ?? 'not given').join(', ')}. Capital: ${money(r.capital_inr)}.`,
+    'Incorporation': `The company was incorporated. Directors: ${[].concat(r.directors ?? 'not given').join(', ')}. Capital: ${money(r.capital_inr)}.`,
     'Annual return': `Annual return filed. Shareholders: ${count(r.shareholders)}.`,
     'Share allotment': `Issued ${count(r.shares)} new shares and raised ${money(r.raised_inr)}.`,
-    'Loan registered': `Loan from ${lender} registered: ${money(r.amount_inr)}.`,
+    'Loan registered': `Loan registered. Lender: ${lender}. Amount: ${money(r.amount_inr)}.`,
     'Loan repaid': `Loan from ${lender} recorded as repaid: ${money(r.amount_inr)}.`,
     'Director joined': `${who} joined as a director.`,
     'Director left': `${who} stopped being a director.`,
@@ -92,11 +84,26 @@ const TITLES = {
   before_incorporation: 'Dated before the company existed', not_a_record: 'Unreadable entries',
 };
 
+// underline a term only the first time in each section (and in each collapsible group)
+function dedupe() {
+  let section = new Set();
+  const groups = new Map();
+  for (const block of $('story').children) {
+    if (block.id) section = new Set();
+    for (const b of block.querySelectorAll('.term')) {
+      const box = b.closest('details');
+      const seen = box ? groups.get(box) ?? groups.set(box, new Set()).get(box) : section;
+      if (seen.has(b.dataset.tip)) b.replaceWith(b.textContent);
+      else seen.add(b.dataset.tip);
+    }
+  }
+}
+
 function paged(items, size, render) {
   const box = h('div'), more = h('button', { type: 'button' }, 'Show more');
   let at = 0;
   const next = () => { more.before(...items.slice(at, at += size).map(render)); more.hidden = at >= items.length; };
-  box.append(more); more.onclick = next; next();
+  box.append(more); more.onclick = () => { next(); dedupe(); }; next();
   return box;
 }
 
@@ -181,7 +188,7 @@ function render(d) {
       card('Latest figures', [
         ['Revenue', last ? `${money(last.used.revenue)} (${last.fy})` : 'Not in this file'],
         [last && isLoss(last.used.profit) ? 'Loss' : 'Profit', last ? money(last.used.profit) : 'Not in this file'],
-        ['Loan filings', `${of('Loan registered').length} registered, ${of('Loan repaid').length} repaid`],
+        ['Loan filings', terms(`${of('Loan registered').length} loan registered, ${of('Loan repaid').length} repaid`)],
         ['To check', h('a', { href: '#checks' }, `${groups.length} kinds of points`)],
       ])),
     ...section('financials', 'Financials', 'Revenue and profit as filed, one row per financial year. Each column has its own bar scale.'),
@@ -198,6 +205,7 @@ function render(d) {
         d.warnings.some(w => w.type === 'id_order' && w.ids.includes(r.id)) && h('p', { className: 'warn' }, 'Dated earlier than a lower ID.'),
         h('pre', {}, stringify(r.original, null, 2))))),
   ].filter(Boolean));
+  dedupe();
   spy();
 }
 
