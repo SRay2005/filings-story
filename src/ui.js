@@ -227,7 +227,7 @@ function load(text, isSample = false) {
     if (d.ok) {
       render(d);
       $('sample').hidden = isSample; // only offered when viewing your own data
-      return;
+      return true;
     }
     $('error').textContent = d.message;
   } catch (e) {
@@ -246,9 +246,13 @@ async function sample() {
 }
 $('file').onchange = async e => {
   const f = e.target.files[0];
+  $('story').before($('error')); // file problems show at the top
   if (f) f.size > 5 * 1024 * 1024 ? ($('error').textContent = 'The file is over 5 MB.') : load(await f.text());
   e.target.value = '';
 };
-$('read').onclick = () => load($('paste').value);
+$('read').onclick = () => {
+  $('read').after($('error')); // show problems beside the paste box
+  if (load($('paste').value)) $('story').scrollIntoView(); // show the new story
+};
 $('sample').onclick = sample;
 sample();
