@@ -1,0 +1,1 @@
+{"name":"filings-story","type":"module","scripts":{"test":"node --test"},"dependencies":{"lossless-json":"4.3.4"}}

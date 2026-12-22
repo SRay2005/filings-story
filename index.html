@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company story from filings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono&display=swap">
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">{"imports":{"lossless-json":"https://cdn.jsdelivr.net/npm/lossless-json@4.3.4/lib/esm/index.js"}}</script>
+<script type="module" src="src/ui.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">Company story</span>
+  <button id="sample" class="btn">Show sample</button>
+  <label class="btn primary">Open a filings file<input type="file" id="file" accept=".json,application/json"></label>
+</div></header>
+<div class="wrap shell">
+  <nav aria-label="On this page"><p>On this page</p>
+    <a href="#overview">Overview</a><a href="#financials">Financials</a><a href="#timeline">Timeline</a><a href="#checks">Things to check</a><a href="#records">Records</a>
+  </nav>
+  <main>
+    <p id="error" role="alert"></p>
+    <div id="story" aria-live="polite">Loading…</div>
+    <details class="paste"><summary>Paste data instead</summary><textarea id="paste" rows="6" aria-label="Filings JSON"></textarea><button id="read" class="btn">Read pasted data</button></details>
+    <p class="soft">Your file is read in this browser and is not uploaded. Hover or tap an underlined word to have it explained.</p>
+  </main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+</body>
+</html>
