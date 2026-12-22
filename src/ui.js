@@ -220,11 +220,15 @@ function spy() {
   for (const el of $('story').querySelectorAll('[id]')) observer.observe(el);
 }
 
-function load(text) {
+function load(text, isSample = false) {
   $('error').textContent = '';
   try {
     const d = analyze(text);
-    if (d.ok) return render(d);
+    if (d.ok) {
+      render(d);
+      $('sample').hidden = isSample; // only offered when viewing your own data
+      return;
+    }
     $('error').textContent = d.message;
   } catch (e) {
     console.error(e);
@@ -235,7 +239,7 @@ async function sample() {
   try {
     const res = await fetch('data/filings.json');
     if (!res.ok) throw new Error(res.status);
-    load(await res.text());
+    load(await res.text(), true);
   } catch {
     $('story').textContent = 'The sample could not be loaded. Open a file instead.';
   }
